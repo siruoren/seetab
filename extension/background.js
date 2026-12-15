@@ -10,11 +10,17 @@ function toFetchUrl(url) {
   return u;
 }
 
-// 统一请求函数
+// 统一请求函数（15s 超时，避免连接挂起时消息永不响应、页面卡死）
 async function httpGet(url, headers = {}) {
-  const resp = await fetch(url, { headers });
-  const body = await resp.text();
-  return { ok: resp.ok, status: resp.status, body };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const resp = await fetch(url, { headers, signal: controller.signal });
+    const body = await resp.text();
+    return { ok: resp.ok, status: resp.status, body };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // 安装/启动时初始化

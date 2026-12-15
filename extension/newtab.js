@@ -260,7 +260,14 @@ function toFetchUrl(url) {
 // 通过 background 代理 fetch（Firefox MV3 扩展页面直接 fetch 会 NetworkError）
 function proxyFetch(url, options) {
   return new Promise((resolve, reject) => {
+    // 超时兜底：background 无响应或请求挂起时保证 Promise 一定会 settle
+    const timer = setTimeout(() => {
+      const err = new Error(t('background.timeout'));
+      err.name = 'TimeoutError';
+      reject(err);
+    }, 20000);
     chrome.runtime.sendMessage({ type: 'proxyFetch', url, options }, resp => {
+      clearTimeout(timer);
       if (!resp) { reject(new Error(t('background.noResponse'))); return; }
       if (resp.error) { reject(new Error(resp.error)); return; }
       resolve({
@@ -306,6 +313,12 @@ async function loadData() {
   const cached = await loadFromCache();
   if (cached) {
     await renderDataWithVisited(cached);
+  } else if (_localBookmarkCategories.length > 0) {
+    // 无缓存时先渲染本地书签，避免后端请求挂起/失败导致页面空白
+    allCategories = [];
+    _validCategories = null;
+    const recentItems = await getRecentVisited();
+    renderMainView(recentItems);
   }
   const fresh = await fetchFromBackend();
   if (fresh) {
@@ -315,13 +328,7 @@ async function loadData() {
     await renderDataWithVisited(fresh);
   } else if (!cached) {
     setBackendStatus(false);
-    if (_localBookmarkCategories.length > 0) {
-      // 无后端数据但有本地书签，仍显示
-      allCategories = [];
-      _validCategories = null;
-      const recentItems = await getRecentVisited();
-      renderMainView(recentItems);
-    } else {
+    if (_localBookmarkCategories.length === 0) {
       document.getElementById('content').innerHTML = `<div class="empty">${t('error.noBackend')}<br><small>${t('error.noBackend.hint')}</small></div>`;
     }
   }

@@ -35,6 +35,7 @@ const I18N = {
     'bookmark.save.confirm': '确定将远程书签保存到本地浏览器书签栏吗？',
     'error.timeout': '操作超时',
     'background.noResponse': 'background 无响应',
+    'background.timeout': '请求超时',
 
     // 导出书签
     'bookmark.export.none': '没有远程书签可导出',
@@ -161,6 +162,7 @@ const I18N = {
     'bookmark.save.confirm': 'Save remote bookmarks to browser bookmark bar?',
     'error.timeout': 'Operation timed out',
     'background.noResponse': 'Background no response',
+    'background.timeout': 'Request timed out',
 
     // Export bookmarks
     'bookmark.export.none': 'No remote bookmarks to export',

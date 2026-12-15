@@ -21,7 +21,14 @@ function toFetchUrl(url) {
 // 通过 background 代理 fetch
 function proxyFetch(url, options) {
   return new Promise((resolve, reject) => {
+    // 超时兜底，保证 Promise 一定会 settle（下方 TimeoutError 分支才能生效）
+    const timer = setTimeout(() => {
+      const err = new Error(t('settings.error.timeout'));
+      err.name = 'TimeoutError';
+      reject(err);
+    }, 20000);
     chrome.runtime.sendMessage({ type: 'proxyFetch', url, options }, resp => {
+      clearTimeout(timer);
       if (!resp) { reject(new Error(t('background.noResponse'))); return; }
       if (resp.error) { reject(new Error(resp.error)); return; }
       resolve({
