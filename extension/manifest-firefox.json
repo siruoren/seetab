@@ -1,13 +1,13 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "default_locale": "zh_CN",
   "name": "__MSG_extName__",
-  "version": "1.3.1",
+  "version": "1.3.5",
   "description": "__MSG_extDescription__",
   "browser_specific_settings": {
     "gecko": {
       "id": "dp8y1l87zlxq@seetab.app",
-      "strict_min_version": "60.0",
+      "strict_min_version": "127.0",
       "data_collection_permissions": {
         "required": ["bookmarksInfo"],
         "optional": []
@@ -28,7 +28,9 @@
     "storage",
     "alarms",
     "tabs",
-    "bookmarks",
+    "bookmarks"
+  ],
+  "host_permissions": [
     "<all_urls>"
   ],
   "icons": {
